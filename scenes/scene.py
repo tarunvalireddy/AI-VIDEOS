@@ -129,12 +129,12 @@ glass = glass_mat()
 box(200, 90, 4, counter, (0, -15, -9.2))                       # counter, top at z = -7.2
 box(200, 2, 120, wall, (0, 31, 40), 0)                          # back wall
 for i in range(-7, 8):                                          # wall tiles
-    box(.25, .3, 120, mat('grout', '#1E5A70', .7), (i*12, 29.9, 40), 0)
+    box(.25, .3, 120, mat('grout', '#1E5A70', .7), (i*12, 29.86, 40), 0)
 for i in range(0, 9):
     box(200, .3, .25, mat('grout2', '#1E5A70', .7), (0, 29.9, -7 + i*12), 0)
 box(22, 1, 30, mat('sky', '#9DBFDD', 1, emit=.85), (-9, 29.5, 25), 0)   # window
 for dx, sx, sz, dz in [(-11.5, 1.6, 33, 0), (11.5, 1.6, 33, 0), (0, 24.6, 1.6, 15.8), (0, 24.6, 1.6, -15.8), (0, 1, 30, 0), (0, 23, 1, 0)]:
-    box(sx, 1.4, sz, white, (-9 + dx, 29, 25 + dz), .2)
+    box(sx, 1.4, sz, white, (-9 + dx, 29 if dx else (28.94 if sx > 2 else 28.88), 25 + dz), .2)
 box(27, 3.5, 1.4, white, (-9, 28.3, 8.4), .3)                   # sill
 box(9, 9, 11, earth, (20, 22, -1.7), 2.0)                       # jar
 box(9.6, 9.6, 1.6, steel, (20, 22, 4.6), .6)
@@ -155,7 +155,9 @@ for i in range(30):
 
 # glass pot (24 cm wide), floor top at z = 0
 add('pot', lathe([(0.01, -.8), (11.2, -.8), (12, 0), (12, 11.6), (12.4, 12.0)], 'pot'), glass)
-add('floor', lathe([(0.01, 0), (11.4, 0)], 'floor'), mat('base', '#B9D8D8', .15, alpha=.22))
+floorm = mat('base', '#B9D8D8', .9, alpha=.18); socket_floor = floorm.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level']
+socket_floor.default_value = .08
+add('floor', lathe([(0.01, 0), (11.4, 0)], 'floor'), floorm)
 ring = mat('glassedge', '#CFEDEA', .1, alpha=.75)
 for r, z, t in [(12.4, 12.0, .22), (11.6, -.55, .16)]:
     add('edge', lathe([(r + t*math.cos(a*math.pi/6), z + t*math.sin(a*math.pi/6)) for a in range(13)], 'edge'), ring)
@@ -184,12 +186,14 @@ for x, y in spots:
 H = 3.6
 REST = Vector((0, 0, 1.75))
 hero = bpy.data.objects.new('hero', None); sc.collection.objects.link(hero)
-hm = mat('herokernel', '#D9922B', .38, coat=.2)
+hm = mat('herokernel', '#D9A23A', .38, coat=.2)
 whole = add('whole', kernel_mesh(H), hm, parent=hero)
 
 rim = rim_mat()
 rimobj = add('rim', kernel_mesh(H, 1.09), rim, parent=hero)
-rimobj.data.flip_normals(); rimobj.visible_shadow = False
+rimobj.data.flip_normals()
+for ray in ('shadow', 'diffuse', 'glossy', 'transmission'):
+    setattr(rimobj, 'visible_' + ray, False)   # outline only: it must not light the kernel
 
 # cutaway for shot 3: the half of the skin that faces the camera fades
 def camdir(down, turn):
@@ -209,7 +213,7 @@ def half(mesh, keep_front, cap=False):
     return from_bm(bm, 'half')
 
 backskin = add('back', half(kernel_mesh(H), False), hm, parent=hero)
-frontm = mat('frontskin', '#D9922B', .25, coat=.2)
+frontm = mat('frontskin', '#D9A23A', .25, coat=.2)
 front = add('front', half(kernel_mesh(H), True), frontm, parent=hero)
 starch = add('starch', half(kernel_mesh(H, .9), False, cap=True), mat('starch', '#F3E3B8', .75), parent=hero)
 for p in starch.data.polygons:
@@ -220,7 +224,7 @@ for _ in range(150):                                            # starch grains 
     if (u/1.05)**2 + (v/1.4)**2 < 1 and (v > -.5 or abs(u) < .6):
         g = sphere(random.uniform(.07, .13), mat('grain', '#FBF1D3', .6), right*u + up*v - N*.03, starch, 2)
 
-dropm = mat('water', '#3F9C96', .08, emit=0, coat=1)
+dropm = mat('water', '#2FB8C4', .08, emit=0, coat=1)
 drops = []
 right = N.cross(Vector((0, 0, 1))).normalized(); up = right.cross(N).normalized()
 for u, v, r in [(-.55, .75, .2), (.35, .95, .15), (.1, .3, .25), (-.65, -.1, .15), (.6, .0, .2), (-.15, -.65, .17), (.3, -.55, .12), (-.1, 1.15, .11)]:
@@ -240,6 +244,7 @@ def sun():
     l.angle = math.radians(5)
     o = bpy.data.objects.new('sun', l); sc.collection.objects.link(o)
     o.rotation_euler = camdir(50, 30 + 35).to_track_quat('Z', 'Y').to_euler()
+    o.visible_glossy = False                                     # no glare spots on the glass
 sun()
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
 bg = w.node_tree.nodes['Background']
@@ -319,7 +324,7 @@ def set_state(t):
     socket(hm, 'Roughness').default_value = .38 - .3*shine
     socket(hm, 'Coat Weight').default_value = .2 + .8*shine
     # water drops light up on 9.98
-    socket(dropm, 'Emission Strength').default_value = .15 + 1.2*ease(t, 9.98, 10.08)
+    socket(dropm, 'Emission Strength').default_value = .15 + 1.2*ease(t, 9.93, 9.99)
 
     # lid rattles from 2.34 to 3.18
     r = (1 if 2.45 <= t <= 3.18 else 0) * (1 - (t-2.45)/.8)
@@ -337,8 +342,11 @@ def render(t, path, caption=True):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--stills'); ap.add_argument('--frames', nargs=2, type=int)
+    ap.add_argument('--stills'); ap.add_argument('--preview', action='store_true'); ap.add_argument('--frames', nargs=2, type=int)
     a = ap.parse_args()
+    if a.preview:
+        sc.render.resolution_percentage = 35; sc.cycles.samples = 16
+        ROOT = os.environ.get('PREVIEW_DIR', ROOT)
     if a.stills:
         for i, t in enumerate(map(float, a.stills.split(',')), 1):
             render(t, os.path.join(ROOT, 'renders', f'still_{i}_{t:05.2f}s.png'))
