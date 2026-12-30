@@ -13,7 +13,7 @@ def flake():
         o = bpy.data.objects.new('p', me); bpy.context.scene.collection.objects.link(o)
         o.parent = root; o.location = loc; o.scale = sc
     return root
-spots = [loc for _, loc, *_ in S.small] + [REST]
+spots = [loc for _, loc, *_ in S.small]                 # the hero popped in shots 12-13
 flakes = []
 for layer in range(3):
     for i, p in enumerate(spots):
@@ -29,10 +29,15 @@ def state(t):
     if t >= 55.5:
         pos = Vector((0, 0, 4)) + camdir(35, 35) * (58.2 + (150 - 58.2)*k)
         S.co.location = pos
-    base(t, 35, cut=False, rim=1 - ease(t, 54.6, 54.9), clear=False)
+    base(t, 35, cut=False, rim=0, clear=False)
     S.hero.location = REST
     S.hero.rotation_euler = (0, 0, math.radians(35))
-    S.corn.hide_render = True; show(S.corn.children, False)
+    drop = ease(t, 51.4, 52.2)                                     # the popcorn from shot 13 settles
+    S.corn.location = (REST + Vector((0, 0, 1.0))).lerp(REST + Vector((0, 0, .3)), drop)
+    S.corn.rotation_euler = (0, 0, math.radians(30)); S.corn.scale = (1.35,)*3
+    show([S.corn] + list(S.corn.children), True)
+    S.whole.hide_render = True; S.rimobj.hide_render = True
+    socket(S.pm, 'Base Color').default_value = S.lin('#F6EEDB')
     socket(S.pm, 'Emission Strength').default_value = 0
     replay = ease(t, 52.74, 53.0)*(1 - ease(t, 54.3, 54.6))
     for i, a in enumerate(arrows):
@@ -49,7 +54,6 @@ def state(t):
     gone = {(round(s.x, 3), round(s.y, 3)) for _, s, _, t0, *_ in flakes if t > t0}
     for o, loc, *_ in S.small:
         o.hide_render = (round(loc.x, 3), round(loc.y, 3)) in gone
-    if (0.0, 0.0) in gone: S.whole.hide_render = True
     lift = ease(t, 55.3, 55.8)
     S.lid.location = (0, 0, 12.3 + 1.6*lift*abs(math.sin(t*7))*(1 - k))
 
