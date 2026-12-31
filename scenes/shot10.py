@@ -12,7 +12,7 @@ lips = tube([surface(x, -1, z, grow=1.035) for x, z in pts], .1, starch, S.hero)
 for i, p in enumerate(lips.data.splines[0].points): p.radius = (.2, .9, 1.5, 1.1, .2)[i]
 
 def state(t):
-    down, turn, *_ = camera(t, 33.85, (15, 35, 9.2, REST), (25, 35, 16, REST + Vector((0, 0, 1.0))))
+    down, turn, *_ = camera(t, 33.85, (15, 35, 9.12, REST + Vector((0, 0, -.82))), (25, 35, 16, REST + Vector((0, 0, 1.0))))
     base(t, 35, cut=False)
     S.hero.rotation_euler = (0, 0, math.radians(turn))
     S.hero.scale = (1.1, 1.1, 1.03)

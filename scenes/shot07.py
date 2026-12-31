@@ -14,7 +14,7 @@ for i, a in enumerate(homes):
             strands.append(tube([a, mid, homes[j]], .03, gm, S.starch))
 
 def state(t):
-    camera(t, 21.9, (10, 30, 13.6, REST + Vector((0, 0, .8))), (5, 20, 7, REST), .09)
+    camera(t, 21.9, (10, 30, 13.6, REST + Vector((0, 0, .39))), (5, 20, 7, REST), .09)
     base(t, 20, rim=1)
     lit = ease(t, 23.93, 24.2); soft = ease(t, 24.33, 25.1); gel = ease(t, 25.37, 25.9)
     socket(gm, 'Emission Color').default_value = S.lin('#FFD9A0')

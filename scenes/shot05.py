@@ -9,7 +9,7 @@ random.seed(5)
 dots = [(sphere(random.uniform(.07, .13), steam, parent=S.hero), random.uniform(0, 6.28), random.random()) for _ in range(34)]
 
 def state(t):
-    camera(t, 14.9, (8, 25, 29, (0, 0, .2)), (10, 30, 10, REST), .08)
+    camera(t, 14.9, (8, 25, 29.1, (0, 0, -1.84)), (10, 30, 10, REST), .08)
     base(t, 30)
     outline.data.bevel_depth = .05 + .09*ease(t, 16.13, 16.6)
     n = camdir(10, 25); r = n.cross(Vector((0, 0, 1))).normalized(); u = r.cross(n).normalized()

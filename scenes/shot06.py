@@ -5,7 +5,7 @@ am = glow('push', ORANGE, 1.5)
 arrows = [arrow(am) for _ in range(8)]
 
 def state(t):
-    down, turn, *_ = camera(t, 18.45, (10, 30, 9.7, REST), (10, 30, 14, REST + Vector((0, 0, .8))), .03)
+    down, turn, *_ = camera(t, 18.45, (10, 30, 9.7, REST + Vector((0, 0, -.78))), (10, 30, 14, REST + Vector((0, 0, .8))), .03)
     base(t, turn)
     g = ease(t, 19.67, 19.95)
     level = .2 + .65*ease(t, 20.65, 21.5) + .015*math.sin(t*40)

@@ -17,7 +17,7 @@ parts = list(root.children)
 for o in parts: o.visible_shadow = False
 
 def state(t):
-    camera(t, 26.55, (5, 20, 6.7, REST), (20, 30, 22, (0, 0, 4.2)))
+    camera(t, 26.55, (5, 20, 6.8, REST + Vector((0, 0, -.61))), (20, 30, 22, (0, 0, 4.2)))
     base(t, 30, cut=False, clear=False)
     k = ease(t, 27.51, 28.1)
     S.hero.location = REST.lerp(Vector((0, 0, 4.2)), k)
